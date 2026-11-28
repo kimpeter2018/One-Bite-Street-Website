@@ -8,22 +8,34 @@ interface NavProps {
 }
 
 /**
- * Sits on top of the hero video and stays invisible until the visitor
- * hovers the top edge, tabs into it, or scrolls. On touch screens
- * (no hover) it is always visible. Styles live in the page's css string.
+ * Hidden over the hero until the visitor hovers the top edge, tabs into it
+ * or scrolls. The logo sits top left; it appears once the name has turned
+ * into the section title and scrolled away (data-past), when the bar also
+ * gets a solid background.
+ * On touch screens (no hover) it is always visible.
  */
 export default function Nav({ brand, links }: NavProps) {
   const [scrolled, setScrolled] = useState(false);
+  const [past, setPast] = useState(false);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 8);
+    const onScroll = () => {
+      setScrolled(window.scrollY > 8);
+      // "past" = the section title (the shop name) has scrolled out of view
+      const title = document.getElementById("ohae-title");
+      setPast(
+        title
+          ? title.getBoundingClientRect().bottom < 72
+          : window.scrollY > window.innerHeight * 1.5,
+      );
+    };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
   return (
-    <header className="ohae-header" data-scrolled={scrolled}>
+    <header className="ohae-header" data-scrolled={scrolled} data-past={past}>
       <div className="ohae-wrap ohae-header-row">
         <a href="#top" className="ohae-wordmark">
           {brand}

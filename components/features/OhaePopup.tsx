@@ -4,8 +4,8 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import Image from "next/image";
 
-// New key, so visitors who dismissed the old "OH·AE launched" popup see this one.
-const OHAE_SEEN_KEY = "obs_ohae_opening_seen";
+// New key, so visitors who dismissed the earlier "getting ready to open" popup see this one.
+const OHAE_SEEN_KEY = "obs_ohae_update_dec7_seen";
 
 // Put the photo (1086 x 1304) at public/images/ohae-popup.jpeg
 const PHOTO_SRC = "/images/ohae-popup.jpeg";
@@ -140,7 +140,7 @@ export default function OhaePopup() {
         <div
           role="dialog"
           aria-modal="true"
-          aria-label="ohae is opening soon"
+          aria-label="ohae wine bar is open, café opens 7 December"
           className="ohae-pop-card"
         >
           <button
@@ -184,7 +184,7 @@ export default function OhaePopup() {
                 margin: "0 0 16px",
               }}
             >
-              We&apos;re getting ready to open ohae
+              The ohae wine bar is open. The café opens 7 December.
             </h2>
 
             <p
@@ -197,9 +197,9 @@ export default function OhaePopup() {
                 margin: "0 0 24px",
               }}
             >
-              Our café at Elisabethstraße 13 in Marburg opens at the end of
-              November. Coffee by day, wine and small plates on Thursday to
-              Saturday evenings.
+              Our wine bar at Elisabethstraße 13 in Marburg is already open,
+              Thursday to Saturday from 17:00 to 22:00. The café follows on
+              Monday, 7 December, with coffee from 10:00.
             </p>
 
             <Link href="/ohae" onClick={dismiss} className="ohae-pop-link">
