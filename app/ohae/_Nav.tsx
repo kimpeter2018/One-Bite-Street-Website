@@ -9,25 +9,46 @@ interface NavProps {
 
 /**
  * Hidden over the hero until the visitor hovers the top edge, tabs into it
- * or scrolls. The logo sits top left; it appears once the name has turned
- * into the section title and scrolled away (data-past), when the bar also
- * gets a solid background.
+ * or scrolls. The logo sits top left; it appears as soon as the visitor
+ * starts scrolling. Below the hero, the bar matches the current section.
  * On touch screens (no hover) it is always visible.
  */
 export default function Nav({ brand, links }: NavProps) {
   const [scrolled, setScrolled] = useState(false);
   const [past, setPast] = useState(false);
+  const [sectionBg, setSectionBg] = useState("");
 
   useEffect(() => {
     const onScroll = () => {
-      setScrolled(window.scrollY > 8);
-      // "past" = the section title (the shop name) has scrolled out of view
-      const title = document.getElementById("ohae-title");
-      setPast(
-        title
-          ? title.getBoundingClientRect().bottom < 72
-          : window.scrollY > window.innerHeight * 1.5,
-      );
+      setScrolled(window.scrollY > 2);
+      // "past" = the intro or another lower section reaches the header
+      const intro = document.getElementById("ohae-intro");
+      const hasPassedIntro = intro
+        ? intro.getBoundingClientRect().top <= 72
+        : window.scrollY > window.innerHeight * 1.5;
+      setPast(hasPassedIntro);
+
+      if (hasPassedIntro) {
+        const candidates = Array.from(
+          document.querySelectorAll<HTMLElement>(
+            ".ohae-intro, .ohae-section, .ohae-footer",
+          ),
+        );
+        const current = candidates.find((element) => {
+          const rect = element.getBoundingClientRect();
+          return rect.top <= 72 && rect.bottom > 72;
+        });
+
+        if (current) {
+          const background = window.getComputedStyle(current).backgroundColor;
+          setSectionBg(
+            background === "rgba(0, 0, 0, 0)" ||
+              background === "transparent"
+              ? "#faf8f5"
+              : background,
+          );
+        }
+      }
     };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
@@ -35,7 +56,14 @@ export default function Nav({ brand, links }: NavProps) {
   }, []);
 
   return (
-    <header className="ohae-header" data-scrolled={scrolled} data-past={past}>
+    <header
+      className="ohae-header"
+      data-scrolled={scrolled}
+      data-past={past}
+      style={{
+        backgroundColor: past && sectionBg ? sectionBg : "#fff",
+      }}
+    >
       <div className="ohae-wrap ohae-header-row">
         <a href="#top" className="ohae-wordmark">
           {brand}

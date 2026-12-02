@@ -1,5 +1,4 @@
 import { SITE_CONFIG } from "@/lib/metadata";
-import Image from "next/image";
 import Nav from "./_Nav";
 import Photo from "./_Photo";
 import HeroStack from "./_HeroStack";
@@ -39,26 +38,40 @@ const CAFE_OPENS = "7 December";
  * e.g. hero: "/images/ohae-hero.jpeg"
  */
 const IMAGES = {
-  hero: null as string | null, // hand-drawn shop front, WITHOUT the name
+  hero: "/images/ohae-hero.png" as string | null, // hand-drawn shop front, WITHOUT the name
   interior: null as string | null, // intro section, left
   conceptCafe: null as string | null, // hand illustration, café
   conceptWine: null as string | null, // hand illustration, wine bar
-  map: null as string | null, // map screenshot (only used while MAP_EMBED_URL is null)
+  map: "/images/ohae/map_screenshot.png" as string | null, // map screenshot (only used while MAP_EMBED_URL is null)
 };
 
 /**
- * The shop name as its own transparent layer (SVG preferred, or PNG),
- * cropped tight to the lettering. Set width/height to the file's pixel size
- * so the ratio is right. While src is null the name is set as plain text.
+ * The shop name as its own transparent layer (PNG or SVG in /public),
+ * cropped tight to the lettering. Set to null to show plain text instead.
  */
-const NAME_IMAGE = { src: null as string | null, width: 1200, height: 400 };
+const NAME_SRC: string | null = "/images/ohae-hero-name.png";
 
-const MENU_PHOTOS: Array<{ src: string | null; alt: string; label: string }> =
-  Array.from({ length: 8 }, (_, i) => ({
-    src: null,
-    alt: `Menu photo ${i + 1}`,
-    label: `Menu photo ${i + 1}`,
-  }));
+const MENU_PHOTOS: Array<{ src: string; alt: string; label: string }> = [
+  "banoffee.jpg",
+  "bikini.jpg",
+  "gambas.jpg",
+  "jamon_brioche.jpg",
+  "patatas.jpg",
+  "salmon_brioche.jpg",
+  "tiramisu.jpg",
+  "yakitori.jpg",
+].map((filename) => {
+  const label = filename
+    .replace(/\.[^.]+$/, "")
+    .replace(/_/g, " ")
+    .replace(/\b\w/g, (letter) => letter.toUpperCase());
+
+  return {
+    src: `/images/ohae/${filename}`,
+    alt: label,
+    label,
+  };
+});
 
 const HOURS: Array<{
   days: string;
@@ -79,15 +92,6 @@ const HOURS: Array<{
 ];
 
 // ─── Small pieces ────────────────────────────────────────────────────────────
-
-function Notice() {
-  return (
-    <p className="ohae-notice">
-      <span className="ohae-notice-dot" aria-hidden="true" />
-      Wine bar open now. Café opens Monday {CAFE_OPENS}.
-    </p>
-  );
-}
 
 function HoursTable() {
   return (
@@ -121,14 +125,13 @@ function HoursTable() {
 export default function OhaePageClient() {
   const year = new Date().getFullYear();
 
-  const nameNode = NAME_IMAGE.src ? (
-    <Image
+  const nameNode = NAME_SRC ? (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
       className="ohae-name-img"
-      src={NAME_IMAGE.src}
+      src={NAME_SRC}
       alt={BRAND}
-      width={NAME_IMAGE.width}
-      height={NAME_IMAGE.height}
-      priority
+      decoding="async"
     />
   ) : (
     <span className="ohae-name-text">{BRAND}</span>
@@ -175,7 +178,6 @@ export default function OhaePageClient() {
                 sizes="(max-width: 720px) 100vw, 45vw"
               />
               <div className="ohae-intro-text">
-                <Notice />
                 <h2 className="ohae-h2">A place to stay a while</h2>
                 <p>
                   Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed
@@ -390,10 +392,10 @@ html { scroll-padding-top: 72px; }
 }
 
 /* ── Header ──────────────────────────────────────────────────────────── */
-.ohae-header { position: fixed; top: 0; left: 0; right: 0; z-index: 50; opacity: 0; background: transparent; border-bottom: 1px solid transparent; transition: opacity .2s ease, background-color .2s ease; }
+.ohae-header { position: fixed; top: 0; left: 0; right: 0; z-index: 50; opacity: 0; background: #fff; border-bottom: 1px solid transparent; transition: opacity .2s ease, background-color .2s ease; }
 .ohae-header:hover, .ohae-header:focus-within { opacity: 1; }
 .ohae-header[data-scrolled="true"] { opacity: 1; }
-.ohae-header[data-past="true"] { background: var(--bg); border-bottom-color: var(--line); }
+.ohae-header[data-past="true"] { border-bottom-color: var(--line); }
 @media (hover: none) { .ohae-header { opacity: 1; } }
 .ohae-header-row { display: flex; align-items: center; justify-content: space-between; height: 72px; }
 .ohae-wordmark { font-family: var(--font-display); font-size: 26px; text-decoration: none; opacity: 0; transition: opacity .3s ease; }
@@ -401,27 +403,33 @@ html { scroll-padding-top: 72px; }
 .ohae-nav { display: flex; gap: 1.75rem; font-size: 15px; }
 .ohae-nav a { text-decoration: none; color: var(--ink-soft); padding: 4px 0; border-bottom: 1px solid transparent; transition: color .15s, border-color .15s; }
 .ohae-nav a:hover { color: var(--ink); border-bottom-color: var(--ink); }
-.ohae-header:not([data-past="true"]) .ohae-nav a { color: var(--ink); }
+.ohae-header:not([data-past="true"]) .ohae-nav a { color: var(--ink-soft); text-shadow: none; }
+.ohae-header:not([data-past="true"]) .ohae-nav a:hover { color: var(--ink); border-bottom-color: var(--ink); }
 
-/* ── Pinned hero → intro ─────────────────────────────────────────────── */
-.ohae-stack { position: relative; background: var(--bg); }
-.ohae-hero { position: relative; height: 100vh; height: 100svh; min-height: 360px; overflow: hidden; }
-.ohae-hero-photo { position: absolute; inset: 0; }
-.ohae-title-wrap { display: flex; justify-content: center; padding: clamp(72px, 14vh, 140px) 1.5rem 0; }
-.ohae-name { display: block; margin: 0; font-family: var(--font-display); font-weight: 400; line-height: 1; letter-spacing: -0.02em; }
-.ohae-name-text { display: block; font-size: clamp(56px, 9vw, 104px); }
-.ohae-name-img { display: block; width: min(420px, 60vw); height: auto; }
-.ohae-name-fixed { position: fixed; top: 0; left: 0; z-index: 40; visibility: hidden; pointer-events: none; transform-origin: center; will-change: transform; }
-.ohae-intro { position: relative; z-index: 2; padding: clamp(40px, 6vw, 72px) 0 clamp(56px, 8vw, 96px); }
+/* ── Hero → intro ────────────────────────────────────────────────────────── */
+.ohae-stack { position: relative; background: #fff; }
+.ohae-bg { position: relative; width: 100%; height: 100vh; height: 100svh; overflow: hidden; background: #fff; }
+.ohae-hero-photo { position: absolute; inset: 174px; background: #fff; }
+.ohae-hero-photo .ohae-photo-img { object-fit: contain; }
+.ohae-bg .ohae-ph { background: repeating-linear-gradient(45deg, rgba(255,255,255,.05) 0 12px, transparent 12px 24px), #7c7268; color: rgba(255,255,255,.85); }
+.ohae-intro-wrap { position: relative; z-index: 2; background: #fff; }
+
+/* Name is part of the hero and scrolls away normally. */
+.ohae-name { position: absolute; top: 72px; left: 50%; z-index: 40; width: max-content; margin: 0; pointer-events: none; transform: translateX(-50%); font-family: var(--font-display); font-weight: 400; line-height: 1; letter-spacing: -0.02em; color: #fff; text-shadow: 0 2px 18px rgba(0,0,0,.35); }
+.ohae-name-text { display: block; white-space: nowrap; font-size: clamp(64px, 11vw, 180px); }
+.ohae-name-img { display: block; width: min(62vw, 540px); height: auto; }
+
+/* Intro: continues below the hero on a white background */
+.ohae-intro { position: relative; padding: clamp(56px, 8vw, 96px) 0; color: var(--ink); background: #fff; }
+.ohae-intro .ohae-h2, .ohae-intro .ohae-h3 { color: var(--ink); }
+.ohae-intro p { font-size: 18px; line-height: 1.75; color: var(--ink-soft); }
+.ohae-intro .ohae-ph { text-shadow: none; }
 .ohae-intro-grid { display: grid; grid-template-columns: 5fr 6fr; gap: clamp(2rem, 5vw, 4.5rem); align-items: center; }
 .ohae-intro-photo { aspect-ratio: 4 / 5; border-radius: 12px; }
 .ohae-intro-text { display: flex; flex-direction: column; gap: 1.25rem; max-width: 34em; }
 .ohae-intro-hours { margin-top: .5rem; border-top: 1px solid var(--line); padding-top: 1.25rem; }
-.ohae-intro-hours .ohae-h3 { font-size: 20px; margin-bottom: .5rem; }
-.ohae-intro-hours li { display: flex; justify-content: space-between; gap: 1rem; padding: .4rem 0; font-size: 15px; }
-
-.ohae-notice { display: inline-flex; align-items: center; gap: .6rem; align-self: flex-start; padding: .35rem .85rem; border: 1px solid var(--line); border-radius: 999px; font-size: 13px; line-height: 1.4; background: rgba(250,248,245,.85); }
-.ohae-notice-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); flex-shrink: 0; }
+.ohae-intro-hours .ohae-h3 { font-size: 22px; margin-bottom: .5rem; }
+.ohae-intro-hours li { display: flex; justify-content: space-between; gap: 1rem; padding: .4rem 0; font-size: 16px; }
 
 /* ── Sections ────────────────────────────────────────────────────────── */
 .ohae-section { padding: clamp(56px, 8vw, 96px) 0; }
@@ -466,17 +474,12 @@ html { scroll-padding-top: 72px; }
 @keyframes ohae-rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
 
 /* ── Menu carousel ───────────────────────────────────────────────────── */
-.ohae-car { position: relative; }
-.ohae-car-track { --view: min(1040px, 100vw); --pad: max(1.5rem, calc((100% - 1040px) / 2 + 1.5rem)); padding-inline: var(--pad); scroll-padding-inline: var(--pad); display: flex; gap: 16px; overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; scrollbar-width: none; padding-bottom: 2px; }
-.ohae-car-track::-webkit-scrollbar { display: none; }
-.ohae-car-item { flex: 0 0 calc((var(--view) - 3rem - 48px) / 4); scroll-snap-align: start; }
+.ohae-car { --view: min(1040px, 100vw); --pad: max(1.5rem, calc((100% - 1040px) / 2 + 1.5rem)); position: relative; overflow: hidden; }
+.ohae-car-track { display: flex; width: max-content; animation: ohae-carousel-scroll 120s linear infinite; will-change: transform; }
+.ohae-car-group { display: flex; flex: 0 0 auto; gap: 16px; padding-inline: var(--pad); }
+.ohae-car-item { flex: 0 0 calc(((var(--view) - 3rem - 48px) / 4) * 1.3); }
 .ohae-car-photo { aspect-ratio: 4 / 5; border-radius: 10px; }
-.ohae-car-btn { position: absolute; top: 50%; z-index: 2; width: 44px; height: 44px; margin-top: -22px; border: 0; border-radius: 50%; background: rgba(250,248,245,.95); color: var(--ink); font-size: 18px; cursor: pointer; box-shadow: 0 2px 10px rgba(0,0,0,.18); transition: opacity .2s ease, background .15s ease; }
-.ohae-car-btn:hover:not(:disabled) { background: #fff; }
-.ohae-car-btn:disabled { opacity: 0; pointer-events: none; }
-.ohae-car-prev { left: 10px; }
-.ohae-car-next { right: 10px; }
-.ohae-car-track:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+@keyframes ohae-carousel-scroll { to { transform: translateX(-50%); } }
 
 /* ── Hours ───────────────────────────────────────────────────────────── */
 .ohae-hours { width: 100%; max-width: 36em; border-collapse: collapse; }
@@ -508,9 +511,12 @@ html { scroll-padding-top: 72px; }
 
 /* ── Responsive ──────────────────────────────────────────────────────── */
 @media (max-width: 900px) {
-  .ohae-car-item { flex-basis: calc((var(--view) - 3rem - 16px) / 2); }
+  .ohae-car-item { flex-basis: calc(((var(--view) - 3rem - 16px) / 2) * 1.3); }
 }
 @media (max-width: 720px) {
+  .ohae-bg { width: 100%; height: 100svh; }
+  .ohae-hero-photo { inset: 70px; }
+  .ohae-name { top: 72px; }
   .ohae-split, .ohae-intro-grid { grid-template-columns: 1fr; gap: 1.5rem; }
   .ohae-wordmark { font-size: 22px; }
   .ohae-nav { gap: 1rem; font-size: 13px; }
@@ -524,11 +530,10 @@ html { scroll-padding-top: 72px; }
   .ohae-panel-detail { padding: 1.25rem; }
 }
 @media (max-width: 560px) {
-  .ohae-car-item { flex-basis: calc((100vw - 3rem) * 0.78); }
-  .ohae-car-btn { width: 38px; height: 38px; margin-top: -19px; font-size: 16px; }
+  .ohae-car-item { flex-basis: calc((100vw - 3rem) * 1.014); }
 }
 @media (prefers-reduced-motion: reduce) {
   .ohae *, .ohae *::before, .ohae *::after { transition: none !important; animation: none !important; }
-  .ohae-car-track { scroll-behavior: auto; }
+  .ohae-car-group[aria-hidden="true"] { display: none; }
 }
 `;
