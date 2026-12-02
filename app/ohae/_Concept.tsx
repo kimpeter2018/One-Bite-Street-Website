@@ -17,7 +17,6 @@ const PANELS: Array<{
   title: string;
   body: string;
   hours: string[];
-  status: string;
   imageLabel: string;
 }> = [
   {
@@ -28,7 +27,6 @@ const PANELS: Array<{
     title: "Coffee, from the morning on",
     body: "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.",
     hours: ["Mon–Wed 10:00–20:00", "Thu–Sat 10:00–17:00"],
-    status: "Opens 7 December",
     imageLabel: "Hand illustration: café",
   },
   {
@@ -39,7 +37,6 @@ const PANELS: Array<{
     title: "Wine and small plates",
     body: "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris.",
     hours: ["Thu–Sat 17:00–22:00"],
-    status: "Open now",
     imageLabel: "Hand illustration: wine bar",
   },
 ];
@@ -54,7 +51,12 @@ export default function Concept({ images }: ConceptProps) {
           active === null ? "idle" : active === p.key ? "open" : "collapsed";
 
         return (
-          <div key={p.key} className="ohae-panel" data-state={state}>
+          <div
+            key={p.key}
+            className="ohae-panel"
+            data-panel={p.key}
+            data-state={state}
+          >
             <Photo
               className="ohae-panel-photo"
               src={images[p.key]}
@@ -102,7 +104,6 @@ export default function Concept({ images }: ConceptProps) {
                   <span aria-hidden="true">←</span> Back to both
                 </button>
                 <div className="ohae-panel-detail">
-                  <p className="ohae-panel-status">{p.status}</p>
                   <h3 className="ohae-panel-title">{p.title}</h3>
                   <p className="ohae-panel-body">{p.body}</p>
                   <ul className="ohae-panel-hours">

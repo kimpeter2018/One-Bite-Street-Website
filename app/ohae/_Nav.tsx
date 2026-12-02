@@ -7,20 +7,13 @@ interface NavProps {
   links: Array<{ label: string; href: string }>;
 }
 
-/**
- * Hidden over the hero until the visitor hovers the top edge, tabs into it
- * or scrolls. The logo sits top left; it appears as soon as the visitor
- * starts scrolling. Below the hero, the bar matches the current section.
- * On touch screens (no hover) it is always visible.
- */
+/** Stays fixed at the top and matches the background of the current section. */
 export default function Nav({ brand, links }: NavProps) {
-  const [scrolled, setScrolled] = useState(false);
   const [past, setPast] = useState(false);
   const [sectionBg, setSectionBg] = useState("");
 
   useEffect(() => {
     const onScroll = () => {
-      setScrolled(window.scrollY > 2);
       // "past" = the intro or another lower section reaches the header
       const intro = document.getElementById("ohae-intro");
       const hasPassedIntro = intro
@@ -42,8 +35,7 @@ export default function Nav({ brand, links }: NavProps) {
         if (current) {
           const background = window.getComputedStyle(current).backgroundColor;
           setSectionBg(
-            background === "rgba(0, 0, 0, 0)" ||
-              background === "transparent"
+            background === "rgba(0, 0, 0, 0)" || background === "transparent"
               ? "#faf8f5"
               : background,
           );
@@ -58,7 +50,6 @@ export default function Nav({ brand, links }: NavProps) {
   return (
     <header
       className="ohae-header"
-      data-scrolled={scrolled}
       data-past={past}
       style={{
         backgroundColor: past && sectionBg ? sectionBg : "#fff",
