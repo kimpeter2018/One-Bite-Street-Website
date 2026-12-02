@@ -7,7 +7,7 @@ import OhaePageClient from "./_OhaeClient";
 export const metadata = buildMetadata({
   title: "ohae | Café & wine bar in Marburg",
   description:
-    "Coffee by day, wine and small plates on Thursday to Saturday evenings. ohae opens end of November 2026 at Elisabethstraße 13, Marburg.",
+    "Coffee by day, wine and small plates on Thursday to Saturday evenings. The wine bar is open now; the café opens on 7 December 2026 at Elisabethstraße 13, Marburg.",
   path: "/ohae",
   ogImage: "/og-ohae.png",
 });
@@ -35,13 +35,13 @@ const ohaeSchema = {
     {
       "@type": "OpeningHoursSpecification",
       dayOfWeek: ["Monday", "Tuesday", "Wednesday"],
-      opens: "09:00",
+      opens: "10:00",
       closes: "20:00",
     },
     {
       "@type": "OpeningHoursSpecification",
       dayOfWeek: ["Thursday", "Friday", "Saturday"],
-      opens: "09:00",
+      opens: "10:00",
       closes: "22:00",
     },
   ],
