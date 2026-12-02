@@ -407,7 +407,7 @@ html { scroll-padding-top: 72px; }
 /* ── Sections ────────────────────────────────────────────────────────── */
 .ohae-section { padding: clamp(56px, 8vw, 96px) 0; }
 .ohae-section-alt { background: var(--bg-alt); }
-.ohae-section-title { margin-bottom: 3rem; }
+.ohae-section-title { margin-bottom: 2rem; }
 .ohae-split { display: grid; grid-template-columns: 1fr 2fr; gap: 3rem; align-items: start; }
 .ohae-h2 { font-family: var(--font-display); font-weight: 400; font-size: clamp(28px, 3.6vw, 40px); line-height: 1.15; }
 .ohae-h3 { font-family: var(--font-display); font-weight: 400; font-size: 24px; line-height: 1.25; margin-bottom: .75rem; }
