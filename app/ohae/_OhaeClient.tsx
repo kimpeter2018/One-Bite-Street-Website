@@ -166,10 +166,12 @@ export default function OhaePageClient() {
             />
             <div className="ohae-intro-text">
               <p>
-                Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do
-                eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut
-                enim ad minim veniam, quis nostrud exercitation ullamco laboris
-                nisi ut aliquip ex ea commodo consequat.
+                &quot;ohae&quot; was created with one simple idea in mind: to
+                feel at home, wherever you are. <br />
+                <br />A place where everyone is welcome, where strangers can
+                become friends, and where you can feel a sense of belonging.
+                Somewhere to feel comfortable, take your time, and always want
+                to come back to.
               </p>
               <div className="ohae-intro-hours">
                 <h3 className="ohae-h3">Opening hours</h3>
@@ -421,11 +423,13 @@ html { scroll-padding-top: 72px; }
 /* ── Concept: café / wine bar ────────────────────────────────────────── */
 .ohae-concept { display: flex; gap: 8px; height: min(78vh, 680px); min-height: 480px; }
 .ohae-panel { position: relative; flex: 1 1 0; min-width: 0; overflow: hidden; border-radius: 12px; color: #fff; transition: flex .6s cubic-bezier(.2,.7,.2,1); }
-.ohae-panel[data-panel="cafe"] { color: var(--ink); }
+.ohae-panel[data-panel="cafe"] { color: var(--ink); background: #fff; }
+.ohae-panel[data-panel="wine"] { background: #000; }
 .ohae-panel[data-state="idle"]:hover, .ohae-panel[data-state="idle"]:focus-within { flex-grow: 1.18; }
 .ohae-panel[data-state="collapsed"] { flex: 0 0 88px; }
 .ohae-panel-photo { position: absolute; inset: 0; transition: transform .8s ease; }
 .ohae-panel[data-state="idle"]:hover .ohae-panel-photo { transform: scale(1.04); }
+.ohae-panel[data-state="open"] .ohae-panel-photo { transform: translateX(1rem); }
 .ohae-panel::after { content: ""; position: absolute; inset: 0; pointer-events: none; }
 
 .ohae-panel-hit { position: absolute; inset: 0; z-index: 2; display: flex; flex-direction: column; justify-content: flex-end; gap: .25rem; padding: 1.75rem; border: 0; background: none; color: inherit; text-align: left; cursor: pointer; }
