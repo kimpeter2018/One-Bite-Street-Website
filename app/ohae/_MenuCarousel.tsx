@@ -13,70 +13,102 @@ interface MenuCarouselProps {
   items: MenuItem[];
 }
 
-/** Auto-scrolls menu photos while allowing manual horizontal scrolling. */
+/** Auto-scroll speed in px per second */
+const SPEED = 40;
+
+/**
+ * Infinite carousel: three identical groups side by side. The viewport always
+ * stays inside the middle group; when it drifts out (auto-scroll, touch,
+ * trackpad, drag or keys) it is moved by exactly one group width.
+ */
 export default function MenuCarousel({ items }: MenuCarouselProps) {
   const viewportRef = useRef<HTMLDivElement>(null);
   const firstGroupRef = useRef<HTMLUListElement>(null);
   const interactingRef = useRef(false);
   const pauseUntilRef = useRef(0);
+  const dragRef = useRef<{ x: number; left: number } | null>(null);
 
   useEffect(() => {
     const viewport = viewportRef.current;
     const firstGroup = firstGroupRef.current;
     if (!viewport || !firstGroup) return;
 
-    let frame = 0;
-    let previousTime = 0;
+    const reduceMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
+
     let groupWidth = firstGroup.getBoundingClientRect().width;
-    viewport.scrollLeft = groupWidth;
+    // Float position. scrollLeft drops fractions, so progress is kept here.
+    let pos = groupWidth;
+    viewport.scrollLeft = pos;
 
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-
-    const animate = (time: number) => {
-      if (!previousTime) previousTime = time;
-      const elapsed = Math.min(time - previousTime, 50);
-      previousTime = time;
-
-      if (!interactingRef.current && time >= pauseUntilRef.current) {
-        viewport.scrollLeft += (elapsed * groupWidth) / 120_000;
+    const wrap = () => {
+      if (groupWidth <= 0) return;
+      const sl = viewport.scrollLeft;
+      if (sl < groupWidth || sl >= groupWidth * 2) {
+        const offset =
+          (((sl - groupWidth) % groupWidth) + groupWidth) % groupWidth;
+        pos = groupWidth + offset;
+        viewport.scrollLeft = pos;
       }
+    };
 
-      frame = window.requestAnimationFrame(animate);
+    const onScroll = () => {
+      // Our own assignments differ from pos by < 1px; anything bigger is the user.
+      if (Math.abs(viewport.scrollLeft - pos) > 1.5) pos = viewport.scrollLeft;
+      wrap();
     };
 
     const onResize = () => {
-      const previousWidth = groupWidth;
+      const previous = groupWidth;
       groupWidth = firstGroup.getBoundingClientRect().width;
-      if (previousWidth > 0) {
-        viewport.scrollLeft =
-          groupWidth + ((viewport.scrollLeft % previousWidth) / previousWidth) * groupWidth;
+      if (previous > 0 && groupWidth > 0) {
+        const ratio =
+          ((((viewport.scrollLeft - previous) % previous) + previous) %
+            previous) /
+          previous;
+        pos = groupWidth + ratio * groupWidth;
+        viewport.scrollLeft = pos;
       }
     };
 
-    frame = window.requestAnimationFrame(animate);
+    let frame = 0;
+    let prev = 0;
+    const tick = (time: number) => {
+      if (!prev) prev = time;
+      const dt = Math.min(time - prev, 50);
+      prev = time;
+
+      if (
+        !reduceMotion &&
+        !interactingRef.current &&
+        time >= pauseUntilRef.current
+      ) {
+        pos += (SPEED * dt) / 1000;
+        viewport.scrollLeft = pos;
+      }
+      frame = window.requestAnimationFrame(tick);
+    };
+
+    viewport.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onResize);
+    frame = window.requestAnimationFrame(tick);
 
     return () => {
       window.cancelAnimationFrame(frame);
+      viewport.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onResize);
     };
   }, []);
 
-  const handleScroll = () => {
-    const viewport = viewportRef.current;
-    const firstGroup = firstGroupRef.current;
-    if (!viewport || !firstGroup) return;
-
-    const groupWidth = firstGroup.getBoundingClientRect().width;
-    const scrollLeft = viewport.scrollLeft;
-    if (scrollLeft < groupWidth || scrollLeft >= groupWidth * 2) {
-      const offset = (scrollLeft - groupWidth) % groupWidth;
-      viewport.scrollLeft = groupWidth + (offset < 0 ? offset + groupWidth : offset);
-    }
-  };
-
   const pauseAfterInteraction = () => {
     pauseUntilRef.current = performance.now() + 1800;
+  };
+
+  const endInteraction = () => {
+    dragRef.current = null;
+    interactingRef.current = false;
+    pauseAfterInteraction();
   };
 
   return (
@@ -87,18 +119,21 @@ export default function MenuCarousel({ items }: MenuCarouselProps) {
       aria-roledescription="carousel"
       aria-label="Menu photos"
       tabIndex={0}
-      onScroll={handleScroll}
-      onPointerDown={() => {
+      onPointerDown={(e) => {
         interactingRef.current = true;
+        // Touch scrolls natively; mouse needs manual drag
+        if (e.pointerType === "mouse") {
+          dragRef.current = { x: e.clientX, left: e.currentTarget.scrollLeft };
+          e.currentTarget.setPointerCapture(e.pointerId);
+        }
       }}
-      onPointerUp={() => {
-        interactingRef.current = false;
-        pauseAfterInteraction();
+      onPointerMove={(e) => {
+        const d = dragRef.current;
+        if (!d) return;
+        e.currentTarget.scrollLeft = d.left - (e.clientX - d.x);
       }}
-      onPointerCancel={() => {
-        interactingRef.current = false;
-        pauseAfterInteraction();
-      }}
+      onPointerUp={endInteraction}
+      onPointerCancel={endInteraction}
       onWheel={pauseAfterInteraction}
       onKeyDown={(event) => {
         if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
@@ -124,7 +159,8 @@ export default function MenuCarousel({ items }: MenuCarouselProps) {
                   src={item.src}
                   alt={item.alt}
                   label={item.label}
-                  sizes="(max-width: 560px) 104vw, (max-width: 900px) 58.5vw, 32.5vw"
+                  sizes="(max-width: 560px) 78vw, 320px"
+                  priority={groupIndex === 1}
                 />
               </li>
             ))}

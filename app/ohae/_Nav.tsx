@@ -4,17 +4,18 @@ import { useEffect, useState } from "react";
 
 interface NavProps {
   brand: string;
-  links: Array<{ label: string; href: string }>;
+  /** PDF menu, opened in a new browser tab */
+  menuHref: string;
 }
 
 /** Stays fixed at the top and matches the background of the current section. */
-export default function Nav({ brand, links }: NavProps) {
+export default function Nav({ brand, menuHref }: NavProps) {
   const [past, setPast] = useState(false);
   const [sectionBg, setSectionBg] = useState("");
+  const [notice, setNotice] = useState(false);
 
   useEffect(() => {
     const onScroll = () => {
-      // "past" = the intro or another lower section reaches the header
       const intro = document.getElementById("ohae-intro");
       const hasPassedIntro = intro
         ? intro.getBoundingClientRect().top <= 72
@@ -47,6 +48,13 @@ export default function Nav({ brand, links }: NavProps) {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
+  // Hide the "coming soon" note after a few seconds
+  useEffect(() => {
+    if (!notice) return;
+    const t = setTimeout(() => setNotice(false), 3000);
+    return () => clearTimeout(t);
+  }, [notice]);
+
   return (
     <header
       className="ohae-header"
@@ -60,11 +68,25 @@ export default function Nav({ brand, links }: NavProps) {
           {brand}
         </a>
         <nav aria-label="Main" className="ohae-nav">
-          {links.map((l) => (
-            <a key={l.href} href={l.href}>
-              {l.label}
-            </a>
-          ))}
+          <a href={menuHref} target="_blank" rel="noopener noreferrer">
+            Menu
+          </a>
+
+          <div className="ohae-nav-res">
+            <button
+              type="button"
+              className="ohae-nav-btn"
+              aria-expanded={notice}
+              onClick={() => setNotice((v) => !v)}
+            >
+              Reservation
+            </button>
+            {notice && (
+              <div role="status" className="ohae-nav-notice">
+                Online reservations are not ready yet. Coming soon!
+              </div>
+            )}
+          </div>
         </nav>
       </div>
     </header>

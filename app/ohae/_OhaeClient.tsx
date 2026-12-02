@@ -11,6 +11,8 @@ const BRAND = "ohae";
 
 const INTRO_TITLE = "Introducing";
 
+const MENU_PDF = "/menu/ohae-menu.pdf";
+
 const ADDRESS = {
   street: "Elisabethstraße 13",
   city: "35037 Marburg",
@@ -124,15 +126,7 @@ export default function OhaePageClient() {
     <div className="ohae">
       <style>{css}</style>
 
-      <Nav
-        brand={BRAND}
-        links={[
-          { label: "Concept", href: "#concept" },
-          { label: "Menu", href: "#menu" },
-          { label: "Hours", href: "#hours" },
-          { label: "Find us", href: "#find-us" },
-        ]}
-      />
+      <Nav brand={BRAND} menuHref={MENU_PDF} />
 
       <main id="top">
         <h1 className="ohae-sr">{BRAND}, café and wine bar in Marburg</h1>
@@ -387,6 +381,10 @@ html { scroll-padding-top: 72px; }
 .ohae-nav { display: flex; gap: 1.75rem; font-size: 15px; }
 .ohae-nav a { text-decoration: none; color: var(--ink-soft); padding: 4px 0; border-bottom: 1px solid transparent; transition: color .15s, border-color .15s; }
 .ohae-nav a:hover { color: var(--accent); border-bottom-color: var(--accent); }
+.ohae-nav-btn { font: inherit; background: none; border: 0; border-bottom: 1px solid transparent; padding: 4px 0; color: var(--ink-soft); cursor: pointer; transition: color .15s, border-color .15s; }
+.ohae-nav-btn:hover, .ohae-nav-btn[aria-expanded="true"] { color: var(--accent); border-bottom-color: var(--accent); }
+.ohae-nav-res { position: relative; }
+.ohae-nav-notice { position: absolute; top: calc(100% + 12px); right: 0; width: max-content; max-width: 230px; padding: .65rem .9rem; border-radius: 10px; background: var(--ink); color: #fff; font-size: 13px; line-height: 1.45; box-shadow: 0 6px 20px rgba(0,0,0,.18); animation: ohae-rise .25s ease both; }
 
 /* ── Pinned hero → intro ─────────────────────────────────────────────── */
 .ohae-hero { position: relative; width: 100%; height: 100vh; height: 100svh; overflow: hidden; background: #fff; }
@@ -409,7 +407,7 @@ html { scroll-padding-top: 72px; }
 /* ── Sections ────────────────────────────────────────────────────────── */
 .ohae-section { padding: clamp(56px, 8vw, 96px) 0; }
 .ohae-section-alt { background: var(--bg-alt); }
-.ohae-section-title { margin-bottom: 2rem; }
+.ohae .ohae-section-title { margin-bottom: clamp(2rem, 4vw, 2rem); } 
 .ohae-split { display: grid; grid-template-columns: 1fr 2fr; gap: 3rem; align-items: start; }
 .ohae-h2 { font-family: var(--font-display); font-weight: 400; font-size: clamp(28px, 3.6vw, 40px); line-height: 1.15; }
 .ohae-h3 { font-family: var(--font-display); font-weight: 400; font-size: 24px; line-height: 1.25; margin-bottom: .75rem; }
@@ -455,11 +453,13 @@ html { scroll-padding-top: 72px; }
 @keyframes ohae-rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
 
 /* ── Menu carousel ───────────────────────────────────────────────────── */
-.ohae-car { --view: min(1040px, 100vw); --pad: max(1.5rem, calc((100% - 1040px) / 2 + 1.5rem)); position: relative; overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+.ohae-car { position: relative; overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; scrollbar-width: none; cursor: grab; user-select: none; }
+.ohae-car:active { cursor: grabbing; }
 .ohae-car::-webkit-scrollbar { display: none; }
+.ohae-car img { -webkit-user-drag: none; }
 .ohae-car-track { display: flex; width: max-content; }
-.ohae .ohae-car-group { display: flex; flex: 0 0 auto; gap: 16px; padding-inline: var(--pad); }
-.ohae-car-item { flex: 0 0 calc((var(--view) - 3rem - 48px) / 4); }
+.ohae .ohae-car-group { display: flex; flex: 0 0 auto; gap: 16px; padding-right: 16px; }
+.ohae-car-item { flex: 0 0 308px; }
 .ohae-car-photo { aspect-ratio: 4 / 5; border-radius: 10px; }
 .ohae-car:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
 
@@ -495,7 +495,7 @@ html { scroll-padding-top: 72px; }
 
 /* ── Responsive ──────────────────────────────────────────────────────── */
 @media (max-width: 900px) {
-  .ohae-car-item { flex-basis: calc((var(--view) - 3rem - 16px) / 2); }
+  .ohae-car-item { flex-basis: 280px; }
 }
 @media (max-width: 720px) {
   .ohae-hero { height: 100svh; }
