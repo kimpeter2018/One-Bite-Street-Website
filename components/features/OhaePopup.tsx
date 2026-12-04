@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import Link from "next/link";
 import Image from "next/image";
 
 // New key, so visitors who dismissed the earlier "getting ready to open" popup see this one.
@@ -202,9 +201,13 @@ export default function OhaePopup() {
               Monday, 7 December, with coffee from 10:00.
             </p>
 
-            <Link href="/ohae" onClick={dismiss} className="ohae-pop-link">
+            <a
+              href="https://ohaecafe.com"
+              onClick={dismiss}
+              className="ohae-pop-link"
+            >
               See ohae
-            </Link>
+            </a>
           </div>
         </div>
       </div>

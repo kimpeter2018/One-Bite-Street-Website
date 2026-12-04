@@ -1419,7 +1419,7 @@ export default function WorkPageClient() {
 
       <SiteHeader
         extraLinks={[
-          { label: "OH·AE", href: "/ohae" },
+          { label: "OH·AE", href: "https://ohaecafe.com" },
           { label: "How We Work", href: "/work" },
         ]}
         ctaHref="/contact"
@@ -1438,7 +1438,7 @@ export default function WorkPageClient() {
       <SiteFooter
         links={[
           { label: "Home", href: "/" },
-          { label: "OH·AE", href: "/ohae" },
+          { label: "OH·AE", href: "https://ohaecafe.com" },
           { label: "Contact", href: "/contact" },
         ]}
       />

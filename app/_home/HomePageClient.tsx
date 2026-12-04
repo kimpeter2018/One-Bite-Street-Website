@@ -1086,7 +1086,7 @@ export default function HomePageClient() {
       <OhaePopup />
 
       <SiteHeader
-        extraLinks={[{ label: "ohae", href: "/ohae" }]}
+        extraLinks={[{ label: "ohae", href: "https://ohaecafe.com" }]}
         ctaHref="/contact"
         ctaLabel="Let's talk"
       />

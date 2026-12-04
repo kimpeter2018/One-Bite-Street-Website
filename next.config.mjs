@@ -17,6 +17,16 @@ const nextConfig = {
     // unoptimized: true,
   },
 
+  async redirects() {
+    return [
+      {
+        source: "/ohae",
+        destination: "https://ohaecafe.com",
+        permanent: true,
+      },
+    ];
+  },
+
   // Enable React strict mode for better development experience
   reactStrictMode: true,
 

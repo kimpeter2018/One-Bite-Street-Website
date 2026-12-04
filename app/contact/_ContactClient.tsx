@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import Link from "next/link";
 import SiteHeader from "@/components/layout/SiteHeader";
 import SiteFooter from "@/components/layout/SiteFooter";
 import { EyebrowLabel } from "@/components/ui/primitives";
@@ -963,7 +962,7 @@ export default function ContactPageClient() {
       <SiteFooter
         links={[
           { label: "Home", href: "/" },
-          { label: "OH·AE", href: "/ohae" },
+          { label: "OH·AE", href: "https://ohaecafe.com" },
         ]}
       />
     </div>
